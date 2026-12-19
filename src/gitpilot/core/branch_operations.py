@@ -98,3 +98,60 @@ def delete_branch_operation(
         )
 
     return operation
+
+
+def merge_branch_operation(
+    client: GitHubClient,
+    source: str,
+    target: str,
+    dry_run: bool = False,
+):
+    """Merge a source branch into a target branch."""
+
+    def operation(repository: RepositoryTarget) -> RepositoryResult:
+        if source == target:
+            raise ValueError(
+                "Source and target branches cannot be the same."
+            )
+
+        if not client.branch_exists(
+            owner=repository.owner,
+            repository=repository.name,
+            branch=source,
+        ):
+            raise ValueError(
+                f"Source branch '{source}' does not exist."
+            )
+
+        if not client.branch_exists(
+            owner=repository.owner,
+            repository=repository.name,
+            branch=target,
+        ):
+            raise ValueError(
+                f"Target branch '{target}' does not exist."
+            )
+
+        if dry_run:
+            return RepositoryResult(
+                owner=repository.owner,
+                repository=repository.name,
+                status=OperationStatus.SKIPPED,
+                message=f"Would merge '{source}' into '{target}'.",
+            )
+
+        client.merge_branch(
+            owner=repository.owner,
+            repository=repository.name,
+            source=source,
+            target=target,
+        )
+
+        return RepositoryResult(
+            owner=repository.owner,
+            repository=repository.name,
+            status=OperationStatus.SUCCESS,
+            message=f"Merged '{source}' into '{target}'.",
+        )
+
+    return operation

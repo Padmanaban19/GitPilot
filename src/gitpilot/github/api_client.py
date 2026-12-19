@@ -150,6 +150,25 @@ class GitHubApiClient:
         )
         self._raise_for_status(response)
 
+    def merge_branch(
+        self,
+        owner: str,
+        repository: str,
+        source: str,
+        target: str,
+    ) -> None:
+        """Merge a source branch into a target branch."""
+
+        response = self._request(
+            "POST",
+            f"/repos/{owner}/{repository}/merges",
+            json={
+                "base": target,
+                "head": source,
+            },
+        )
+        self._raise_for_status(response)
+
     def get_repository(
         self,
         owner: str,

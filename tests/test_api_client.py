@@ -1317,3 +1317,90 @@ def test_delete_branch_missing_branch_raises_api_error():
         )
 
     client.close()
+
+
+def test_merge_branch_success():
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == "/repos/company/repoA/merges"
+        assert json.loads(request.content) == {
+            "base": "main",
+            "head": "feature/login",
+        }
+        return httpx.Response(
+            201,
+            json={"sha": "abc123"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.merge_branch(
+        owner="company",
+        repository="repoA",
+        source="feature/login",
+        target="main",
+    )
+
+    client.close()
+
+
+def test_merge_branch_conflict_raises_api_error():
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        return httpx.Response(
+            409,
+            json={"message": "Merge conflict"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    with pytest.raises(
+        GitHubApiError,
+        match="GitHub API error \\(409\\): Merge conflict",
+    ):
+        client.merge_branch(
+            owner="company",
+            repository="repoA",
+            source="feature/login",
+            target="main",
+        )
+
+    client.close()
+
+
+def test_merge_branch_missing_head_raises_api_error():
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            404,
+            json={"message": "Not Found"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    with pytest.raises(
+        GitHubApiError,
+        match="GitHub API error \\(404\\): Not Found",
+    ):
+        client.merge_branch(
+            owner="company",
+            repository="repoA",
+            source="missing-branch",
+            target="main",
+        )
+
+    client.close()

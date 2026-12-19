@@ -3,6 +3,7 @@ import pytest
 from gitpilot.core.branch_operations import (
     create_branch_operation,
     delete_branch_operation,
+    merge_branch_operation,
 )
 from gitpilot.core.executor import execute_bulk
 from gitpilot.core.repositories import RepositoryTarget
@@ -244,3 +245,102 @@ def test_bulk_delete_continues_after_default_branch_refusal():
     # Confirm the actual fake-client branch state.
     assert ("company", "repoA", "dev/test") in client.existing_branches
     assert ("company", "repoB", "dev/test") not in client.existing_branches
+
+
+def test_merge_branch_operation_success():
+    client = FakeGitHubClient()
+    client.existing_branches.update(
+        {
+            ("company", "repoA", "feature/login"),
+            ("company", "repoA", "main"),
+        }
+    )
+
+    operation = merge_branch_operation(
+        client=client,
+        source="feature/login",
+        target="main",
+    )
+    repository = RepositoryTarget(owner="company", name="repoA")
+
+    result = operation(repository)
+
+    assert result.status == OperationStatus.SUCCESS
+    assert result.message == "Merged 'feature/login' into 'main'."
+    assert len(client.merged_branches) == 1
+    assert client.merged_branches[0].source == "feature/login"
+    assert client.merged_branches[0].target == "main"
+
+
+def test_merge_branch_operation_dry_run():
+    client = FakeGitHubClient()
+    client.existing_branches.update(
+        {
+            ("company", "repoA", "feature/login"),
+            ("company", "repoA", "main"),
+        }
+    )
+
+    operation = merge_branch_operation(
+        client=client,
+        source="feature/login",
+        target="main",
+        dry_run=True,
+    )
+    repository = RepositoryTarget(owner="company", name="repoA")
+
+    result = operation(repository)
+
+    assert result.status == OperationStatus.SKIPPED
+    assert result.message == "Would merge 'feature/login' into 'main'."
+    assert client.merged_branches == []
+
+
+def test_merge_branch_operation_rejects_same_branch():
+    client = FakeGitHubClient()
+
+    operation = merge_branch_operation(
+        client=client,
+        source="main",
+        target="main",
+    )
+    repository = RepositoryTarget(owner="company", name="repoA")
+
+    with pytest.raises(ValueError, match="cannot be the same"):
+        operation(repository)
+
+    assert client.merged_branches == []
+
+
+def test_merge_branch_operation_missing_source():
+    client = FakeGitHubClient()
+    client.existing_branches.add(("company", "repoA", "main"))
+
+    operation = merge_branch_operation(
+        client=client,
+        source="feature/missing",
+        target="main",
+    )
+    repository = RepositoryTarget(owner="company", name="repoA")
+
+    with pytest.raises(ValueError, match="Source branch.*does not exist"):
+        operation(repository)
+
+    assert client.merged_branches == []
+
+
+def test_merge_branch_operation_missing_target():
+    client = FakeGitHubClient()
+    client.existing_branches.add(("company", "repoA", "feature/login"))
+
+    operation = merge_branch_operation(
+        client=client,
+        source="feature/login",
+        target="missing",
+    )
+    repository = RepositoryTarget(owner="company", name="repoA")
+
+    with pytest.raises(ValueError, match="Target branch.*does not exist"):
+        operation(repository)
+
+    assert client.merged_branches == []

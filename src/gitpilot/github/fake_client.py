@@ -18,6 +18,12 @@ class BranchDeletion:
     repository: str
     branch: str
 
+@dataclass(frozen=True)
+class BranchMerge:
+    owner: str
+    repository: str
+    source: str
+    target: str
 
 @dataclass(frozen=True)
 class RepositoryVariable:
@@ -57,6 +63,7 @@ class FakeGitHubClient:
 
     def __init__(self) -> None:
         self.created_branches: list[BranchCreation] = []
+        self.merged_branches: list[BranchMerge] = []
         self.repository_variables: list[RepositoryVariable] = []
         self.repository_secrets: list[RepositorySecret] = []
         self.deleted_branches: list[BranchDeletion] = []
@@ -123,6 +130,23 @@ class FakeGitHubClient:
             )
         )
         self.existing_branches.discard((owner, repository, branch))
+
+    def merge_branch(
+        self,
+        owner: str,
+        repository: str,
+        source: str,
+        target: str,
+    ) -> None:
+        """Record a branch merge in tests."""
+        self.merged_branches.append(
+            BranchMerge(
+                owner=owner,
+                repository=repository,
+                source=source,
+                target=target,
+            )
+        )
 
     def get_repository_variable(
         self,

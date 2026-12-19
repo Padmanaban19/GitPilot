@@ -30,6 +30,16 @@ class GitHubClient(Protocol):
         """Delete a branch from a repository."""
         ...
 
+    def merge_branch(
+        self,
+        owner: str,
+        repository: str,
+        source: str,
+        target: str,
+    ) -> None:
+        """Merge a source branch into a target branch."""
+        ...
+
     def create_branch(
         self,
         owner: str,

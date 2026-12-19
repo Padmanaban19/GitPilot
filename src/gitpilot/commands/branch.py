@@ -3,6 +3,7 @@ import typer
 from gitpilot.core.branch_operations import (
     create_branch_operation,
     delete_branch_operation,
+    merge_branch_operation,
 )
 from gitpilot.core.executor import execute_bulk
 from gitpilot.core.repositories import parse_repositories, parse_repositories_file
@@ -173,6 +174,101 @@ def delete(
     summary = summarize_results(results)
 
     typer.echo("\nSummary")
+    typer.echo(f"Total:   {len(results)}")
+    typer.echo(f"Success: {summary[OperationStatus.SUCCESS]}")
+    typer.echo(f"Skipped: {summary[OperationStatus.SKIPPED]}")
+    typer.echo(f"Failed:  {summary[OperationStatus.FAILED]}")
+
+    if dry_run:
+        typer.echo("\nDRY RUN - No changes were made.")
+
+    if summary[OperationStatus.FAILED]:
+        raise typer.Exit(code=1)
+
+@app.command()
+def merge(
+    owner: str = typer.Option(
+        ...,
+        help="GitHub organization or user.",
+    ),
+    repos: str | None = typer.Option(
+        None,
+        help="Comma-separated repository names.",
+    ),
+    repos_file: str | None = typer.Option(
+        None,
+        "--repos-file",
+        help="Path to a file containing repository names.",
+    ),
+    source: str = typer.Option(
+        ...,
+        help="Source branch to merge.",
+    ),
+    target: str = typer.Option(
+        ...,
+        help="Target branch to merge into.",
+    ),
+    dry_run: bool = typer.Option(
+        False,
+        "--dry-run",
+        help="Show what would happen without making changes.",
+    ),
+    yes: bool = typer.Option(
+        False,
+        "--yes",
+        help="Skip confirmation.",
+    ),
+) -> None:
+    """Merge a source branch into a target across repositories."""
+
+    if bool(repos) == bool(repos_file):
+        raise typer.BadParameter(
+            "Provide either --repos or --repos-file, but not both."
+        )
+
+    try:
+        repositories = (
+            parse_repositories(owner=owner, repos=repos)
+            if repos is not None
+            else parse_repositories_file(
+                owner=owner,
+                repos_file=repos_file,
+            )
+        )
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+    if not dry_run and not yes:
+        confirmed = typer.confirm(
+            f"Merge branch '{source}' into '{target}' "
+            f"in {len(repositories)} repositories?"
+        )
+        if not confirmed:
+            typer.echo("Merge cancelled.")
+            raise typer.Exit()
+
+    with GitHubApiClient() as client:
+        operation = merge_branch_operation(
+            client=client,
+            source=source,
+            target=target,
+            dry_run=dry_run,
+        )
+        results = execute_bulk(repositories, operation)
+
+    typer.echo("\nGitPilot - Branch Merge")
+    typer.echo("-----------------------")
+    typer.echo(f"Owner:  {owner}")
+    typer.echo(f"Source: {source}")
+    typer.echo(f"Target: {target}")
+
+    for result in results:
+        typer.echo(f"{result.repository}: {result.message}")
+
+    summary = summarize_results(results)
+
+    typer.echo("\nSummary")
+    typer.echo("-------")
     typer.echo(f"Total:   {len(results)}")
     typer.echo(f"Success: {summary[OperationStatus.SUCCESS]}")
     typer.echo(f"Skipped: {summary[OperationStatus.SKIPPED]}")

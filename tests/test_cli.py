@@ -1289,3 +1289,131 @@ def test_branch_delete_yes_skips_confirmation(monkeypatch):
     assert "repoA: Deleted branch 'dev/test'." in result.output
     assert len(client.deleted_branches) == 1
     assert ("company", "repoA", "dev/test") not in client.existing_branches
+
+
+def test_branch_merge_dry_run(monkeypatch):
+    client = FakeGitHubClient()
+    client.existing_branches.update(
+        {
+            ("company", "repoA", "feature/login"),
+            ("company", "repoA", "main"),
+            ("company", "repoB", "feature/login"),
+            ("company", "repoB", "main"),
+        }
+    )
+
+    class FakeClientContext:
+        def __enter__(self):
+            return client
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setattr(
+        "gitpilot.commands.branch.GitHubApiClient",
+        FakeClientContext,
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "branch",
+            "merge",
+            "--owner",
+            "company",
+            "--repos",
+            "repoA,repoB",
+            "--source",
+            "feature/login",
+            "--target",
+            "main",
+            "--dry-run",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "Would merge 'feature/login' into 'main'." in result.output
+    assert "DRY RUN - No changes were made." in result.output
+    assert client.merged_branches == []
+
+
+def test_branch_merge_confirmation_can_cancel(monkeypatch):
+    client = FakeGitHubClient()
+
+    class FakeClientContext:
+        def __enter__(self):
+            return client
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setattr(
+        "gitpilot.commands.branch.GitHubApiClient",
+        FakeClientContext,
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "branch",
+            "merge",
+            "--owner",
+            "company",
+            "--repos",
+            "repoA",
+            "--source",
+            "feature/login",
+            "--target",
+            "main",
+        ],
+        input="n\n",
+    )
+
+    assert result.exit_code == 0
+    assert "Merge cancelled." in result.output
+    assert client.merged_branches == []
+
+
+def test_branch_merge_yes_skips_confirmation(monkeypatch):
+    client = FakeGitHubClient()
+    client.existing_branches.update(
+        {
+            ("company", "repoA", "feature/login"),
+            ("company", "repoA", "main"),
+        }
+    )
+
+    class FakeClientContext:
+        def __enter__(self):
+            return client
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setattr(
+        "gitpilot.commands.branch.GitHubApiClient",
+        FakeClientContext,
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "branch",
+            "merge",
+            "--owner",
+            "company",
+            "--repos",
+            "repoA",
+            "--source",
+            "feature/login",
+            "--target",
+            "main",
+            "--yes",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "repoA: Merged 'feature/login' into 'main'." in result.output
+    assert len(client.merged_branches) == 1
+    assert client.merged_branches[0].source == "feature/login"
+    assert client.merged_branches[0].target == "main"
