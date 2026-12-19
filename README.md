@@ -1,173 +1,342 @@
 # GitPilot
 
-> Automate GitHub organization management at scale.
+**Automate GitHub organization management at scale.**
 
-GitPilot is an open-source Python CLI built for DevSecOps, Platform Engineering, and Release Engineering teams to automate repetitive GitHub administration tasks across multiple repositories.
+GitPilot is an open-source Python CLI toolkit for DevSecOps, Platform Engineering, and Release Engineering teams. It helps automate repetitive GitHub administration tasks across multiple repositories through a consistent command-line interface.
 
-Instead of manually performing the same operation across tens or hundreds of repositories, GitPilot enables safe, repeatable, and auditable bulk operations.
+Instead of manually performing the same operation across dozens or hundreds of repositories, GitPilot provides bulk operations with dry-run support and execution summaries.
 
----
+## Features
 
-## 🚀 Why GitPilot?
+### Branch management
+- Create branches across multiple repositories.
+- Delete branches across multiple repositories.
+- Merge source branches into target branches.
+- Dry-run support.
+- Confirmation before destructive operations.
 
-Managing GitHub organizations often involves repetitive administrative tasks such as:
+### Repository and environment configuration
+- Create and manage repository variables.
+- Create and manage repository secrets.
+- Create and manage environment variables.
+- Create and manage environment secrets.
+- Retrieve configuration information.
+- Delete configuration values.
 
-- Creating release branches
-- Updating repository secrets
-- Managing branch protection
-- Bulk repository operations
+### GitHub environments
+- Create environments across multiple repositories.
+- Delete environments across multiple repositories.
+- Dry-run support and confirmation for deletion.
 
-GitPilot aims to simplify these workflows through an intuitive command-line interface.
+### Bulk operations
+- Accept comma-separated repository names.
+- Read repository names from a text file.
+- Execute operations across multiple repositories.
+- Display per-repository results and execution summaries.
 
----
+## Requirements
 
-## 🎯 Target Users
+- Python 3.14+
+- GitHub CLI (`gh`) for the authentication fallback
+- A GitHub token with the permissions required for the requested operations
 
-- DevSecOps Engineers
-- Platform Engineers
-- Release Engineers
-- DevOps Engineers
-- GitHub Organization Administrators
+## Installation
 
----
+### From source
 
-## 📦 Current Status
+Clone the repository:
 
-🚧 **Project is under active development.**
+```bash
+git clone https://github.com/Padmanaban19/GitPilot.git
+cd GitPilot
+```
 
-### Version 0.1 (In Progress)
+Install dependencies and the project using `uv`:
 
-- [ ] Bulk branch creation
-- [ ] Bulk secret updates
-- [ ] CSV repository input
-- [ ] Dry-run mode
-- [ ] Execution summary
+```bash
+uv sync
+```
 
----
+Run GitPilot:
 
-## 🛠 Planned Features
+```bash
+uv run gitpilot --help
+```
 
-### 🌿 Branch Management
+## Authentication
 
-- Create branches
-- Delete branches
-- Merge branches
-- Protect branches
-- Unprotect branches
-- Bulk branch operations
+GitPilot supports two authentication methods.
 
-### 🔐 Secret Management
+**Option 1: Environment variable**
 
-- Create repository secrets
-- Update repository secrets
-- Delete repository secrets
-- Validate secret availability
-- Environment secrets support
+PowerShell:
 
-### 📂 Repository Management
+```powershell
+$env:GITHUB_TOKEN = "your-github-token"
+```
 
-- Repository Variables
-- Branch Protection Rules
-- Labels
-- Repository Settings
-- GitHub Actions Variables
+**Option 2: GitHub CLI**
 
-### 🚀 Release Management
+```bash
+gh auth login
+```
 
-- Release Branch Creation
-- Pull Request Automation
-- Release Validation
-- Release Notes Support
+GitPilot checks `GITHUB_TOKEN` first and falls back to `gh auth token` when the environment variable is not set.
 
----
+Use a token with the minimum permissions necessary for your intended operations. Avoid committing tokens or secret values to source control.
 
-## 💻 Planned CLI Examples
+## Usage
 
-Create a release branch across multiple repositories:
+### Repository selection
+
+GitPilot supports two ways to specify repositories.
+
+**Comma-separated repository names:**
 
 ```bash
 gitpilot branch create \
-    --repos repos.csv \
+    --owner your-org \
+    --repos repo-one,repo-two \
     --source main \
-    --branch release/1.0
+    --target release/1.0
 ```
 
-Update a repository secret:
+**Repository file:**
+
+Create a `repos.txt` file:
+
+```text
+repo-one
+repo-two
+repo-three
+```
+
+Then use:
 
 ```bash
-gitpilot secret update \
-    --repos repos.csv \
-    --secret API_KEY \
-    --value ********
+gitpilot branch create \
+    --owner your-org \
+    --repos-file repos.txt \
+    --source main \
+    --target release/1.0
 ```
 
----
+### Branch management
 
-## 🏗 Design Principles
+**Create branches:**
 
-- Simple CLI
-- Developer First
-- Safe by Default
-- Dry Run Support
-- Idempotent Operations
-- Enterprise Ready
-- Extensible Architecture
+```bash
+gitpilot branch create \
+    --owner your-org \
+    --repos-file repos.txt \
+    --source main \
+    --target release/1.0
+```
 
----
+**Preview branch creation:**
 
-## 🗺 Roadmap
+```bash
+gitpilot branch create \
+    --owner your-org \
+    --repos-file repos.txt \
+    --source main \
+    --target release/1.0 \
+    --dry-run
+```
 
-### v0.1
+**Delete a branch:**
 
-- Bulk Branch Creation
-- Bulk Secret Updates
-- CSV Repository Input
-- Dry Run Support
-- Execution Summary
+```bash
+gitpilot branch delete \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name release/1.0
+```
 
-### v0.2
+**Merge branches:**
 
-- Branch Protection
-- Secret Validation
-- Repository Variables
-- Improved Logging
+```bash
+gitpilot branch merge \
+    --owner your-org \
+    --repos-file repos.txt \
+    --source feature/update \
+    --target main
+```
 
-### v0.3
+Preview a merge by adding `--dry-run`.
 
-- Release Management
-- Pull Request Automation
-- Repository Settings
+Destructive operations support confirmation prompts. Use `--yes` to skip confirmation when appropriate.
 
-### v1.0
+### Repository variables
 
-GitPilot becomes a complete GitHub organization administration toolkit.
+**Set a repository variable:**
 
----
+```bash
+gitpilot config set \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name APP_ENV \
+    --value production
+```
 
-## 🧰 Tech Stack
+**Get a repository variable:**
 
-- Python 3.12+
+```bash
+gitpilot config get \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name APP_ENV
+```
+
+**Delete a repository variable:**
+
+```bash
+gitpilot config delete \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name APP_ENV
+```
+
+### Repository secrets
+
+**Set a repository secret:**
+
+```bash
+gitpilot config set \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name API_KEY \
+    --value "your-secret-value" \
+    --secret
+```
+
+**Delete a repository secret:**
+
+```bash
+gitpilot config delete \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name API_KEY \
+    --secret
+```
+
+GitHub does not expose the plaintext value of an existing Actions secret through its API. Do not expect secret retrieval to return the original secret value.
+
+### Environment variables and secrets
+
+Use `--environment` to target a GitHub environment instead of repository-level configuration.
+
+**Set an environment variable:**
+
+```bash
+gitpilot config set \
+    --owner your-org \
+    --repos-file repos.txt \
+    --environment production \
+    --name APP_ENV \
+    --value production
+```
+
+**Set an environment secret:**
+
+```bash
+gitpilot config set \
+    --owner your-org \
+    --repos-file repos.txt \
+    --environment production \
+    --name API_KEY \
+    --value "your-secret-value" \
+    --secret
+```
+
+The `--secret` flag selects secret management; without it, GitPilot manages variables.
+
+### GitHub environments
+
+**Create an environment:**
+
+```bash
+gitpilot environment create \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name production
+```
+
+**Delete an environment:**
+
+```bash
+gitpilot environment delete \
+    --owner your-org \
+    --repos-file repos.txt \
+    --name production
+```
+
+Preview environment deletion by adding `--dry-run`.
+
+## Safety
+
+GitPilot is designed with safe bulk execution in mind.
+
+- Use `--dry-run` to preview supported operations before making changes.
+- Destructive operations include confirmation prompts unless confirmation is explicitly skipped.
+- Use a dedicated GitHub token with only the permissions needed.
+- Review the repository list carefully before running bulk operations.
+
+## Technology stack
+
+- Python
 - Typer
+- HTTPX
 - GitHub REST API
-- PyGithub
+- PyNaCl
 - Pytest
+- Ruff
+- uv
 
+## Development
+
+Synchronize the development environment:
+
+```bash
+uv sync
+```
+
+Run tests:
+
+```bash
+uv run pytest
+```
+
+Run lint checks:
+
+```bash
+uv run ruff check .
+```
+
+View CLI help:
+
+```bash
+uv run gitpilot --help
+```
+
+## Roadmap
+
+Upcoming priorities:
+
+- Branch protection management
+- GitHub repository rulesets
+- Improved validation and error handling
+- Release management and automation
+
+## Contributing
+
+Contributions, bug reports, and feature suggestions are welcome.
+
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
+
+## License
+
+GitPilot is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 ---
 
-## 🤝 Contributing
-
-Contributions, feature requests, ideas, and bug reports are welcome.
-
-If you'd like to contribute, feel free to open an issue or submit a pull request.
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-## ⭐ Vision
-
-GitPilot aims to become the go-to open-source toolkit for GitHub administrators by making large-scale GitHub organization management fast, reliable, and effortless.
+**GitPilot — Making GitHub organization management repeatable, scalable, and safer.**

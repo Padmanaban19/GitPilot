@@ -12,7 +12,7 @@ Whether you're fixing bugs, improving documentation, or suggesting new features,
 
 ### Prerequisites
 
-- Python 3.12+
+- Python 3.14+
 - Git
 - GitHub Account
 
@@ -26,7 +26,7 @@ cd GitPilot
 Install dependencies:
 
 ```bash
-pip install -e .
+uv sync
 ```
 
 ---
