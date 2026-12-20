@@ -1,3 +1,5 @@
+import re
+
 from typer.testing import CliRunner
 
 from gitpilot.cli import app
@@ -7,7 +9,8 @@ runner = CliRunner()
 
 
 def cli_output(result):
-    return result.stdout + result.stderr
+    output = result.stdout + result.stderr
+    return re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", output)
 
 
 def test_branch_create_dry_run_output(monkeypatch):
