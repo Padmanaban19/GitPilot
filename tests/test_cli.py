@@ -6,6 +6,10 @@ from gitpilot.github.fake_client import BranchCreation, FakeGitHubClient
 runner = CliRunner()
 
 
+def cli_output(result):
+    return result.stdout + result.stderr
+
+
 def test_branch_create_dry_run_output(monkeypatch):
     client = FakeGitHubClient()
 
@@ -872,7 +876,7 @@ def test_config_set_rejects_both_repos_and_repo_file(tmp_path):
     )
 
     assert result.exit_code != 0
-    assert "Use either --repos or --repos-file, not both." in result.output
+    assert "Use either --repos or --repos-file, not both." in cli_output(result)
 
 
 def test_config_set_requires_repos_or_repo_file():
@@ -892,14 +896,22 @@ def test_config_set_requires_repos_or_repo_file():
     )
 
     assert result.exit_code != 0
-    assert "Either --repos or --repos-file is required." in result.output
+    assert "Either --repos or --repos-file is required." in cli_output(result)
 
 
 def test_config_help_uses_repos_file_option():
-    result = runner.invoke(app, ["config", "set", "--help"],color=False,)
+    result = runner.invoke(
+        app,
+        [
+            "config",
+            "set",
+            "--help"
+        ],
+        color=False,
+    )
 
     assert result.exit_code == 0
-    assert "--repos-file" in result.output
+    assert "--repos-file" in cli_output(result)
 
 
 def test_config_delete_confirmation_can_cancel(monkeypatch):
