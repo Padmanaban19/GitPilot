@@ -868,6 +868,7 @@ def test_config_set_rejects_both_repos_and_repo_file(tmp_path):
             "--value",
             "hello",
         ],
+        color=False,
     )
 
     assert result.exit_code != 0
@@ -887,6 +888,7 @@ def test_config_set_requires_repos_or_repo_file():
             "--value",
             "hello",
         ],
+        color=False,
     )
 
     assert result.exit_code != 0
@@ -894,7 +896,7 @@ def test_config_set_requires_repos_or_repo_file():
 
 
 def test_config_help_uses_repos_file_option():
-    result = runner.invoke(app, ["config", "set", "--help"])
+    result = runner.invoke(app, ["config", "set", "--help"],color=False,)
 
     assert result.exit_code == 0
     assert "--repos-file" in result.output
