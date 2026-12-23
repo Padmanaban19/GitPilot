@@ -215,9 +215,14 @@ def test_config_set_secret_prompt(monkeypatch):
         "gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
+    def fake_prompt(*args, **kwargs):
+        assert kwargs.get("hide_input") is True
+        return "super-secret-value"
+
+
     monkeypatch.setattr(
         "gitpilot.commands.config.typer.prompt",
-        lambda *args, **kwargs: "super-secret-value",
+        fake_prompt,
     )
 
     result = runner.invoke(

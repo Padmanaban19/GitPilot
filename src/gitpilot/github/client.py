@@ -97,6 +97,24 @@ class GitHubClient(Protocol):
         """Create or update a repository secret."""
         ...
 
+    def delete_repository_variable(
+        self,
+        owner: str,
+        repository: str,
+        name: str,
+    ) -> None:
+        """Delete a repository variable."""
+        ...
+
+    def delete_repository_secret(
+        self,
+        owner: str,
+        repository: str,
+        name: str,
+    ) -> None:
+        """Delete a repository secret."""
+        ...
+
     def get_environment(
         self,
         owner: str,

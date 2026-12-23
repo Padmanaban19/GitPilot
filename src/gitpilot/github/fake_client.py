@@ -227,7 +227,7 @@ class FakeGitHubClient:
         owner: str,
         repository: str,
         name: str,
-    ) -> dict[str, str] | None:
+    ) -> dict | None:
         """Get repository secret metadata."""
         for item in self.repository_secrets:
             if (

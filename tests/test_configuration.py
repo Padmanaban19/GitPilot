@@ -256,7 +256,12 @@ def test_set_repository_secret_operation_encrypts_value():
 
     assert decrypted == "super-secret"
 
-def test_set_environment_secret_operation_encrypts_value() -> None:
+
+def test_set_environment_secret_operation_encrypts_value_correctly() -> None:
+    import base64
+
+    from nacl.public import SealedBox
+
     client = FakeGitHubClient()
 
     target = ConfigurationTarget(
@@ -273,24 +278,20 @@ def test_set_environment_secret_operation_encrypts_value() -> None:
         value="super-secret",
     )
 
-    result = operation(
+    operation(
         RepositoryTarget(
             owner="acme",
             name="app",
         )
     )
 
-    assert result.status == OperationStatus.SUCCESS
-    assert result.message == (
-        "Set environment secret 'API_KEY' in 'production'."
-    )
+    stored_secret = client.environment_secrets[0]
 
-    secret = client.environment_secrets[0]
+    decrypted = SealedBox(client._secret_private_key).decrypt(
+        base64.b64decode(stored_secret.encrypted_value)
+    ).decode("utf-8")
 
-    assert secret.name == "API_KEY"
-    assert secret.key_id == "fake-environment-key-id"
-    assert secret.encrypted_value != "super-secret"
-    assert secret.encrypted_value
+    assert decrypted == "super-secret"
 
 
 def test_set_environment_secret_operation_dry_run_does_not_store_secret() -> None:

@@ -1,3 +1,4 @@
+import math
 import time
 from types import TracebackType
 from typing import Self
@@ -29,6 +30,12 @@ class GitHubApiClient:
         if not token.strip():
             raise ValueError("GitHub token cannot be empty.")
 
+        if max_retries < 0:
+            raise ValueError("max_retries cannot be negative.")
+
+        if retry_delay < 0:
+            raise ValueError("retry_delay cannot be negative.")
+
         self._retry_delay = retry_delay
         self._max_retries = max_retries
 
@@ -51,7 +58,9 @@ class GitHubApiClient:
 
         if retry_after is not None:
             try:
-                return float(retry_after)
+                delay = float(retry_after)
+                if math.isfinite(delay) and delay >= 0:
+                    return float(retry_after)
             except ValueError:
                 pass
 

@@ -219,19 +219,29 @@ def test_client_accepts_custom_max_retries() -> None:
     client.close()
         
 
-def test_raise_for_status_uses_github_error_message() -> None:
+@pytest.mark.parametrize(
+    ("status_code", "message"),
+    [
+        (401, "Bad credentials"),
+        (403, "Resource access denied"),
+    ],
+)
+def test_raise_for_status_uses_github_error_message(
+    status_code: int,
+    message: str,
+) -> None:
     client = GitHubApiClient(token="test-token")
 
     response = httpx.Response(
-        403,
-        json={"message": "Resource access denied"},
+        status_code,
+        json={"message": message},
     )
 
     with pytest.raises(GitHubApiError) as exc_info:
         client._raise_for_status(response)
 
-    assert exc_info.value.status_code == 403
-    assert exc_info.value.message == "Resource access denied"
+    assert exc_info.value.status_code == status_code
+    assert exc_info.value.message == message
 
     client.close()
 
@@ -1818,5 +1828,57 @@ def test_delete_environment_secret_encodes_name() -> None:
         environment="Production/Blue",
         name="APP/ENV",
     )
+
+    client.close()
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"max_retries": -1}, "max_retries"),
+        ({"retry_delay": -1}, "retry_delay"),
+    ],
+)
+def test_client_rejects_negative_retry_configuration(
+    kwargs: dict,
+    message: str,
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        GitHubApiClient(token="test-token", **kwargs)
+
+
+@pytest.mark.parametrize(
+    "retry_after",
+    ["-5", "nan", "inf", "-inf", "invalid"],
+)
+def test_request_ignores_invalid_retry_after(
+    monkeypatch,
+    retry_after: str,
+) -> None:
+    client = GitHubApiClient(token="test-token", retry_delay=2)
+
+    responses = [
+        httpx.Response(429, headers={"Retry-After": retry_after}),
+        httpx.Response(200),
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return responses.pop(0)
+
+    client._client = httpx.Client(
+        base_url="https://api.github.com",
+        transport=httpx.MockTransport(handler),
+    )
+
+    delays: list[float] = []
+    monkeypatch.setattr(
+        "gitpilot.github.api_client.time.sleep",
+        delays.append,
+    )
+
+    response = client._request("GET", "/test")
+
+    assert response.status_code == 200
+    assert delays == [2]
 
     client.close()

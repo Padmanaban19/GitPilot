@@ -21,6 +21,7 @@ from gitpilot.core.repositories import (
 )
 from gitpilot.core.results import OperationStatus, summarize_results
 from gitpilot.github.api_client import GitHubApiClient
+from gitpilot.github.client import GitHubClient
 
 app = typer.Typer(
     help="Manage repository and environment configuration."
@@ -37,7 +38,7 @@ def _configuration_kind(secret: bool) -> ConfigurationKind:
 
 
 def _create_set_operation(
-    client: GitHubApiClient,
+    client: GitHubClient,
     target: ConfigurationTarget,
     value: str,
     environment: str | None,
@@ -78,7 +79,7 @@ def _create_set_operation(
 
 
 def _create_delete_operation(
-    client: GitHubApiClient,
+    client: GitHubClient,
     target: ConfigurationTarget,
     environment: str | None,
     secret: bool,
@@ -114,7 +115,7 @@ def _create_delete_operation(
 
 
 def _get_configuration(
-    client: GitHubApiClient,
+    client: GitHubClient,
     repository,
     name: str,
     environment: str | None,
