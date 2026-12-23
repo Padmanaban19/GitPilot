@@ -1404,3 +1404,30 @@ def test_merge_branch_missing_head_raises_api_error():
         )
 
     client.close()
+
+
+def test_request_respects_custom_max_retries() -> None:
+    client = GitHubApiClient(
+        token="test-token",
+        retry_delay=0,
+        max_retries=5,
+    )
+
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        return httpx.Response(503)
+
+    client._client = httpx.Client(
+        base_url="https://api.github.com",
+        transport=httpx.MockTransport(handler),
+    )
+
+    response = client._request("GET", "/test")
+
+    assert response.status_code == 503
+    assert attempts == 6
+
+    client.close()

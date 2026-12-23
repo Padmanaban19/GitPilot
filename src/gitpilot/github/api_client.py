@@ -77,7 +77,7 @@ class GitHubApiClient:
             if response.status_code not in RETRYABLE_STATUS_CODES:
                 return response
 
-            if attempt == MAX_RETRIES:
+            if attempt == self._max_retries:
                 return response
 
             time.sleep(self._get_retry_delay(response, attempt))
