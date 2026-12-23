@@ -92,8 +92,11 @@ class GitHubApiClient:
     ) -> bool:
         """Check whether a branch exists."""
 
+        branch_path = quote(branch, safe="")
+
         response = self._request(
-            "GET", f"/repos/{owner}/{repository}/git/ref/heads/{branch}"
+            "GET",
+            f"/repos/{owner}/{repository}/git/ref/heads/{branch_path}",
         )
 
         if response.status_code == 404:
@@ -118,8 +121,11 @@ class GitHubApiClient:
                 message=f"Branch '{target}' already exists.",
             )
 
+        source_path = quote(source, safe="")
+
         response = self._request(
-            "GET", f"/repos/{owner}/{repository}/git/ref/heads/{source}"
+            "GET",
+            f"/repos/{owner}/{repository}/git/ref/heads/{source_path}",
         )
         self._raise_for_status(response)
 

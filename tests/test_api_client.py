@@ -1431,3 +1431,73 @@ def test_request_respects_custom_max_retries() -> None:
     assert attempts == 6
 
     client.close()
+
+
+def test_branch_exists_encodes_branch_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/git/ref/heads/release%2F1.0"
+        )
+        return httpx.Response(
+            200,
+            json={"ref": "refs/heads/release/1.0"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    assert client.branch_exists(
+        "company",
+        "repoA",
+        "release/1.0",
+    ) is True
+
+    client.close()
+
+
+def test_create_branch_encodes_source_branch_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+
+        if request.method == "GET":
+            if request.url.raw_path == (
+                b"/repos/company/repoA/git/ref/heads/release%2F1.0"
+            ):
+                return httpx.Response(
+                    200,
+                    json={"object": {"sha": "test-sha"}},
+                )
+
+            return httpx.Response(404)
+
+        return httpx.Response(201, json={"ref": "refs/heads/new-branch"})
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.create_branch(
+        "company",
+        "repoA",
+        "release/1.0",
+        "new-branch",
+    )
+
+    assert requests[0].url.raw_path == (
+        b"/repos/company/repoA/git/ref/heads/new-branch"
+    )
+    assert requests[1].url.raw_path == (
+        b"/repos/company/repoA/git/ref/heads/release%2F1.0"
+    )
+
+    client.close()
