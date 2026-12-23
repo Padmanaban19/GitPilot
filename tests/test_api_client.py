@@ -1501,3 +1501,322 @@ def test_create_branch_encodes_source_branch_name() -> None:
     )
 
     client.close()
+
+
+def test_get_repository_variable_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/actions/variables/APP%2FENV"
+        )
+        return httpx.Response(
+            200,
+            json={"name": "APP/ENV", "value": "production"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    variable = client.get_repository_variable(
+        owner="company",
+        repository="repoA",
+        name="APP/ENV",
+    )
+
+    assert variable == {"name": "APP/ENV", "value": "production"}
+
+    client.close()
+
+
+def test_delete_repository_variable_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "DELETE"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/actions/variables/APP%2FENV"
+        )
+        return httpx.Response(204)
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.delete_repository_variable(
+        owner="company",
+        repository="repoA",
+        name="APP/ENV",
+    )
+
+    client.close()
+
+
+def test_get_repository_secret_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/actions/secrets/APP%2FENV"
+        )
+        return httpx.Response(
+            200,
+            json={"name": "APP/ENV"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    secret = client.get_repository_secret(
+        owner="company",
+        repository="repoA",
+        name="APP/ENV",
+    )
+
+    assert secret == {"name": "APP/ENV"}
+
+    client.close()
+
+
+def test_set_repository_secret_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "PUT"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/actions/secrets/APP%2FENV"
+        )
+        assert request.read() == (
+            b'{"encrypted_value":"encrypted-data","key_id":"key-123"}'
+        )
+        return httpx.Response(201)
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.set_repository_secret(
+        owner="company",
+        repository="repoA",
+        name="APP/ENV",
+        encrypted_value="encrypted-data",
+        key_id="key-123",
+    )
+
+    client.close()
+
+
+def test_delete_repository_secret_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "DELETE"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/actions/secrets/APP%2FENV"
+        )
+        return httpx.Response(204)
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.delete_repository_secret(
+        owner="company",
+        repository="repoA",
+        name="APP/ENV",
+    )
+
+    client.close()
+
+
+def test_get_environment_variable_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/environments/"
+            b"Production%2FBlue/variables/APP%2FENV"
+        )
+        return httpx.Response(
+            200,
+            json={"name": "APP/ENV", "value": "production"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    variable = client.get_environment_variable(
+        owner="company",
+        repository="repoA",
+        environment="Production/Blue",
+        name="APP/ENV",
+    )
+
+    assert variable == {"name": "APP/ENV", "value": "production"}
+
+    client.close()
+
+
+def test_set_environment_variable_encodes_name_on_update() -> None:
+    client = GitHubApiClient(token="test-token")
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+
+        if calls == 1:
+            assert request.method == "POST"
+            assert request.url.raw_path == (
+                b"/repos/company/repoA/environments/"
+                b"Production%2FBlue/variables"
+            )
+            return httpx.Response(409)
+
+        assert request.method == "PATCH"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/environments/"
+            b"Production%2FBlue/variables/APP%2FENV"
+        )
+        return httpx.Response(204)
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.set_environment_variable(
+        owner="company",
+        repository="repoA",
+        environment="Production/Blue",
+        name="APP/ENV",
+        value="production",
+    )
+
+    assert calls == 2
+    client.close()
+
+
+def test_get_environment_secret_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/environments/"
+            b"Production%2FBlue/secrets/APP%2FENV"
+        )
+        return httpx.Response(
+            200,
+            json={"name": "APP/ENV"},
+        )
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    secret = client.get_environment_secret(
+        owner="company",
+        repository="repoA",
+        environment="Production/Blue",
+        name="APP/ENV",
+    )
+
+    assert secret == {"name": "APP/ENV"}
+    client.close()
+
+
+def test_set_environment_secret_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "PUT"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/environments/"
+            b"Production%2FBlue/secrets/APP%2FENV"
+        )
+        assert request.read() == (
+            b'{"encrypted_value":"encrypted-data","key_id":"key-123"}'
+        )
+        return httpx.Response(201)
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.set_environment_secret(
+        owner="company",
+        repository="repoA",
+        environment="Production/Blue",
+        name="APP/ENV",
+        encrypted_value="encrypted-data",
+        key_id="key-123",
+    )
+
+    client.close()
+
+
+def test_delete_environment_variable_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "DELETE"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/environments/"
+            b"Production%2FBlue/variables/APP%2FENV"
+        )
+        return httpx.Response(204)
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.delete_environment_variable(
+        owner="company",
+        repository="repoA",
+        environment="Production/Blue",
+        name="APP/ENV",
+    )
+
+    client.close()
+
+
+def test_delete_environment_secret_encodes_name() -> None:
+    client = GitHubApiClient(token="test-token")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "DELETE"
+        assert request.url.raw_path == (
+            b"/repos/company/repoA/environments/"
+            b"Production%2FBlue/secrets/APP%2FENV"
+        )
+        return httpx.Response(204)
+
+    client._client = httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://api.github.com",
+    )
+
+    client.delete_environment_secret(
+        owner="company",
+        repository="repoA",
+        environment="Production/Blue",
+        name="APP/ENV",
+    )
+
+    client.close()

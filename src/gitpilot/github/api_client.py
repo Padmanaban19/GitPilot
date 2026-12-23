@@ -194,9 +194,11 @@ class GitHubApiClient:
         name: str,
     ) -> dict | None:
         """Get a repository variable by name."""
+        variable_path = quote(name, safe="")
+
         response = self._request(
             "GET",
-            f"/repos/{owner}/{repository}/actions/variables/{name}",
+            f"/repos/{owner}/{repository}/actions/variables/{variable_path}",
         )
 
         if response.status_code == 404:
@@ -226,9 +228,10 @@ class GitHubApiClient:
             return
 
         if response.status_code in (409, 422):
+            variable_path = quote(name, safe="")
             response = self._request(
                 "PATCH",
-                f"/repos/{owner}/{repository}/actions/variables/{name}",
+                f"/repos/{owner}/{repository}/actions/variables/{variable_path}",
                 json={
                     "name": name,
                     "value": value,
@@ -243,9 +246,11 @@ class GitHubApiClient:
         repository: str,
         name: str,
     ) -> None:
+        variable_path = quote(name, safe="")
+
         response = self._request(
             "DELETE",
-            f"/repos/{owner}/{repository}/actions/variables/{name}",
+            f"/repos/{owner}/{repository}/actions/variables/{variable_path}",
         )
 
         if response.status_code == 404:
@@ -259,9 +264,10 @@ class GitHubApiClient:
         repository: str,
         name: str,
     ) -> None:
+        secret_path = quote(name, safe="")
         response = self._request(
             "DELETE",
-            f"/repos/{owner}/{repository}/actions/secrets/{name}",
+            f"/repos/{owner}/{repository}/actions/secrets/{secret_path}",
         )
         if response.status_code == 404:
             return
@@ -287,9 +293,11 @@ class GitHubApiClient:
         name: str,
     ) -> dict | None:
         """Get a repository secret by name."""
+        secret_path = quote(name, safe="")
+
         response = self._request(
             "GET",
-            f"/repos/{owner}/{repository}/actions/secrets/{name}",
+            f"/repos/{owner}/{repository}/actions/secrets/{secret_path}",
         )
         if response.status_code == 404:
             return None
@@ -305,9 +313,11 @@ class GitHubApiClient:
         key_id: str,
     ) -> None:
         """Create or update a repository secret."""
+        secret_path = quote(name, safe="")
+
         response = self._request(
             "PUT",
-            f"/repos/{owner}/{repository}/actions/secrets/{name}",
+            f"/repos/{owner}/{repository}/actions/secrets/{secret_path}",
             json={
                 "encrypted_value": encrypted_value,
                 "key_id": key_id,
@@ -378,12 +388,13 @@ class GitHubApiClient:
         environment: str,
         name: str,
     ) -> dict | None:
+        variable_path = quote(name, safe="")
         environment_path = quote(environment, safe="")
 
         response = self._request(
             "GET",
             f"/repos/{owner}/{repository}/environments/"
-            f"{environment_path}/variables/{name}",
+            f"{environment_path}/variables/{variable_path}",
         )
 
         if response.status_code == 404:
@@ -402,6 +413,7 @@ class GitHubApiClient:
         value: str,
     ) -> None:
         environment_path = quote(environment, safe="")
+        variable_path = quote(name, safe="")
 
         response = self._request(
             "POST",
@@ -420,7 +432,7 @@ class GitHubApiClient:
             response = self._request(
                 "PATCH",
                 f"/repos/{owner}/{repository}/environments/"
-                f"{environment_path}/variables/{name}",
+                f"{environment_path}/variables/{variable_path}",
                 json={
                     "name": name,
                     "value": value,
@@ -454,11 +466,12 @@ class GitHubApiClient:
         name: str,
     ) -> dict | None:
         environment_path = quote(environment, safe="")
+        secret_path = quote(name, safe="")
 
         response = self._request(
             "GET",
             f"/repos/{owner}/{repository}/environments/"
-            f"{environment_path}/secrets/{name}",
+            f"{environment_path}/secrets/{secret_path}",
         )
 
         if response.status_code == 404:
@@ -477,11 +490,12 @@ class GitHubApiClient:
         key_id: str,
     ) -> None:
         environment_path = quote(environment, safe="")
+        secret_path = quote(name, safe="")
 
         response = self._request(
             "PUT",
             f"/repos/{owner}/{repository}/environments/"
-            f"{environment_path}/secrets/{name}",
+            f"{environment_path}/secrets/{secret_path}",
             json={
                 "encrypted_value": encrypted_value,
                 "key_id": key_id,
@@ -499,11 +513,12 @@ class GitHubApiClient:
         name: str,
     ) -> None:
         environment_path = quote(environment, safe="")
+        variable_path = quote(name, safe="")
 
         response = self._request(
             "DELETE",
             f"/repos/{owner}/{repository}/environments/"
-            f"{environment_path}/variables/{name}",
+            f"{environment_path}/variables/{variable_path}",
         )
 
         if response.status_code == 404:
@@ -520,11 +535,12 @@ class GitHubApiClient:
         name: str,
     ) -> None:
         environment_path = quote(environment, safe="")
+        secret_path = quote(name, safe="")
 
         response = self._request(
             "DELETE",
             f"/repos/{owner}/{repository}/environments/"
-            f"{environment_path}/secrets/{name}",
+            f"{environment_path}/secrets/{secret_path}",
         )
 
         if response.status_code == 404:
