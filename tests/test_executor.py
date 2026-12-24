@@ -1,6 +1,6 @@
-from gitpilot.core.executor import execute_bulk
-from gitpilot.core.repositories import RepositoryTarget
-from gitpilot.core.results import OperationStatus, RepositoryResult
+﻿from devops_gitpilot.core.executor import execute_bulk
+from devops_gitpilot.core.repositories import RepositoryTarget
+from devops_gitpilot.core.results import OperationStatus, RepositoryResult
 
 
 def test_execute_bulk_processes_all_repositories():

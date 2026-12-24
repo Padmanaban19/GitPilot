@@ -1,9 +1,9 @@
-import subprocess
+﻿import subprocess
 from types import SimpleNamespace
 
 import pytest
 
-from gitpilot.github.auth import get_github_token
+from devops_gitpilot.github.auth import get_github_token
 
 
 def test_get_github_token_from_environment(monkeypatch):

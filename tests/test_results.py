@@ -1,4 +1,4 @@
-from gitpilot.core.results import (
+﻿from devops_gitpilot.core.results import (
     OperationStatus,
     RepositoryResult,
     summarize_results,

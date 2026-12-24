@@ -1,9 +1,9 @@
-import base64
+﻿import base64
 
 import pytest
 from nacl.public import PrivateKey, SealedBox
 
-from gitpilot.github.encryption import encrypt_secret
+from devops_gitpilot.github.encryption import encrypt_secret
 
 
 def test_encrypt_secret_can_be_decrypted():
@@ -39,7 +39,7 @@ def test_encrypt_secret_rejects_invalid_key_length():
         encrypt_secret(invalid_key, "secret")
 
 
-@pytest.mark.parametrize("secret", ["", "தமிழ்-secret-🔐"])
+@pytest.mark.parametrize("secret", ["", "à®¤à®®à®¿à®´à¯-secret-ðŸ”"])
 def test_encrypt_secret_supports_empty_and_unicode_values(secret):
     private_key = PrivateKey.generate()
     public_key_b64 = base64.b64encode(

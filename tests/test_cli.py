@@ -1,9 +1,9 @@
-import re
+﻿import re
 
 from typer.testing import CliRunner
 
-from gitpilot.cli import app
-from gitpilot.github.fake_client import BranchCreation, FakeGitHubClient
+from devops_gitpilot.cli import app
+from devops_gitpilot.github.fake_client import BranchCreation, FakeGitHubClient
 
 runner = CliRunner()
 
@@ -25,7 +25,7 @@ def test_branch_create_dry_run_output(monkeypatch):
 
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -88,7 +88,7 @@ def test_branch_create_failure_summary(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -127,7 +127,7 @@ def test_config_set_variable_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -173,7 +173,7 @@ def test_config_set_failure_exit_code(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -212,7 +212,7 @@ def test_config_set_secret_prompt(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
     def fake_prompt(*args, **kwargs):
@@ -221,7 +221,7 @@ def test_config_set_secret_prompt(monkeypatch):
 
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.typer.prompt",
+        "devops_gitpilot.commands.config.typer.prompt",
         fake_prompt,
     )
 
@@ -255,7 +255,7 @@ def test_config_set_environment_variable_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -304,11 +304,11 @@ def test_config_set_environment_secret_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
     monkeypatch.setattr(
-        "gitpilot.commands.config.typer.prompt",
+        "devops_gitpilot.commands.config.typer.prompt",
         lambda *args, **kwargs: "super-secret-value",
     )
 
@@ -362,7 +362,7 @@ def test_config_get_repository_variable(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -402,7 +402,7 @@ def test_config_get_repository_secret(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -444,7 +444,7 @@ def test_config_get_environment_variable(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -487,7 +487,7 @@ def test_config_get_environment_secret(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -523,7 +523,7 @@ def test_config_get_not_found(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -563,7 +563,7 @@ def test_config_delete_repository_variable_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -605,7 +605,7 @@ def test_config_delete_repository_secret_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -643,7 +643,7 @@ def test_config_delete_environment_variable_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -688,7 +688,7 @@ def test_config_delete_environment_secret_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -738,7 +738,7 @@ def test_config_set_repo_file_dry_run(monkeypatch, tmp_path):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -795,7 +795,7 @@ def test_config_get_repo_file(monkeypatch, tmp_path):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -834,7 +834,7 @@ def test_config_delete_repo_file_dry_run(monkeypatch, tmp_path):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -933,7 +933,7 @@ def test_config_delete_confirmation_can_cancel(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -974,7 +974,7 @@ def test_config_delete_yes_skips_confirmation(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1019,7 +1019,7 @@ def test_config_delete_confirmation_can_proceed(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.config.GitHubApiClient",
+        "devops_gitpilot.commands.config.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1072,7 +1072,7 @@ def test_environment_delete_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.environment.GitHubApiClient",
+        "devops_gitpilot.commands.environment.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1121,7 +1121,7 @@ def test_environment_delete_confirmation_can_cancel(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.environment.GitHubApiClient",
+        "devops_gitpilot.commands.environment.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1165,7 +1165,7 @@ def test_environment_delete_yes_skips_confirmation(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.environment.GitHubApiClient",
+        "devops_gitpilot.commands.environment.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1212,7 +1212,7 @@ def test_branch_delete_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1251,7 +1251,7 @@ def test_branch_delete_confirmation_can_cancel(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1288,7 +1288,7 @@ def test_branch_delete_yes_skips_confirmation(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1332,7 +1332,7 @@ def test_branch_merge_dry_run(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1370,7 +1370,7 @@ def test_branch_merge_confirmation_can_cancel(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 
@@ -1413,7 +1413,7 @@ def test_branch_merge_yes_skips_confirmation(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        "gitpilot.commands.branch.GitHubApiClient",
+        "devops_gitpilot.commands.branch.GitHubApiClient",
         FakeClientContext,
     )
 

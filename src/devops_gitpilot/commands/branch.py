@@ -1,14 +1,17 @@
 import typer
 
-from gitpilot.core.branch_operations import (
+from devops_gitpilot.core.branch_operations import (
     create_branch_operation,
     delete_branch_operation,
     merge_branch_operation,
 )
-from gitpilot.core.executor import execute_bulk
-from gitpilot.core.repositories import parse_repositories, parse_repositories_file
-from gitpilot.core.results import OperationStatus, summarize_results
-from gitpilot.github.api_client import GitHubApiClient
+from devops_gitpilot.core.executor import execute_bulk
+from devops_gitpilot.core.repositories import (
+    parse_repositories,
+    parse_repositories_file,
+)
+from devops_gitpilot.core.results import OperationStatus, summarize_results
+from devops_gitpilot.github.api_client import GitHubApiClient
 
 app = typer.Typer(help="Manage repository branches.")
 
@@ -67,7 +70,7 @@ def create(
         results = execute_bulk(repositories, operation)
 
     typer.echo("")
-    typer.echo("GitPilot - Branch Create")
+    typer.echo("devops-gitpilot - Branch Create")
     typer.echo("------------------------")
     typer.echo(f"Owner:  {owner}")
     typer.echo(f"Source: {source}")

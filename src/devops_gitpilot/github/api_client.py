@@ -1,4 +1,4 @@
-import math
+﻿import math
 import time
 from types import TracebackType
 from typing import Self
@@ -6,8 +6,8 @@ from urllib.parse import quote
 
 import httpx
 
-from gitpilot.github.auth import get_github_token
-from gitpilot.github.errors import GitHubApiError
+from devops_gitpilot.github.auth import get_github_token
+from devops_gitpilot.github.errors import GitHubApiError
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 3

@@ -1,5 +1,5 @@
-
-name: GitPilot CI
+﻿
+name: devops-gitpilot CI
 
 on:
   push:
@@ -16,12 +16,41 @@ permissions:
   contents: read
 
 concurrency:
-  group: gitpilot-ci-${{ github.ref }}
+  group: devops-gitpilot-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  quality-checks:
-    name: Test, lint and build
+  test:
+    name: Test Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --locked --python ${{ matrix.python-version }}
+
+      - name: Run tests
+        run: uv run --locked --python ${{ matrix.python-version }} pytest
+
+  quality:
+    name: Ruff and build
     runs-on: ubuntu-latest
 
     steps:
@@ -39,13 +68,10 @@ jobs:
         run: uv python install 3.14
 
       - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Run tests
-        run: uv run --locked pytest
+        run: uv sync --locked --python 3.14
 
       - name: Run Ruff
-        run: uv run --locked ruff check .
+        run: uv run --locked --python 3.14 ruff check .
 
       - name: Build package
         run: uv build

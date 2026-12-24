@@ -1,6 +1,6 @@
-from gitpilot.core.repositories import RepositoryTarget
-from gitpilot.core.results import OperationStatus, RepositoryResult
-from gitpilot.github.client import GitHubClient
+﻿from devops_gitpilot.core.repositories import RepositoryTarget
+from devops_gitpilot.core.results import OperationStatus, RepositoryResult
+from devops_gitpilot.github.client import GitHubClient
 
 
 def create_branch_operation(

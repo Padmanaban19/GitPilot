@@ -1,6 +1,6 @@
-import pytest
+﻿import pytest
 
-from gitpilot.core.repositories import (
+from devops_gitpilot.core.repositories import (
     parse_repositories,
     parse_repositories_file,
 )

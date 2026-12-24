@@ -1,17 +1,17 @@
-import typer
+﻿import typer
 
-from gitpilot.core.configuration import EnvironmentTarget
-from gitpilot.core.environment_operations import (
+from devops_gitpilot.core.configuration import EnvironmentTarget
+from devops_gitpilot.core.environment_operations import (
     create_environment_operation,
     delete_environment_operation,
 )
-from gitpilot.core.executor import execute_bulk
-from gitpilot.core.repositories import (
+from devops_gitpilot.core.executor import execute_bulk
+from devops_gitpilot.core.repositories import (
     parse_repositories,
     parse_repositories_file,
 )
-from gitpilot.core.results import OperationStatus, summarize_results
-from gitpilot.github.api_client import GitHubApiClient
+from devops_gitpilot.core.results import OperationStatus, summarize_results
+from devops_gitpilot.github.api_client import GitHubApiClient
 
 app = typer.Typer(help="Manage GitHub environments.")
 

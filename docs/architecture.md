@@ -1,8 +1,8 @@
-# GitPilot Architecture
+# devops-gitpilot Architecture
 
 ## Overview
 
-GitPilot is designed as a modular command-line application for automating GitHub organization administration tasks.
+devops-gitpilot is designed as a modular command-line application for automating GitHub organization administration tasks.
 
 The project follows a feature-based architecture where each GitHub capability is implemented as an independent module.
 
@@ -13,31 +13,31 @@ The project follows a feature-based architecture where each GitHub capability is
 ```
                  User
 
-                  │
+                  â”‚
 
-          GitPilot CLI
+          devops-gitpilot CLI
 
-                  │
+                  â”‚
 
         Command Dispatcher
 
-                  │
+                  â”‚
 
       -----------------------
 
-      │         │          │
+      â”‚         â”‚          â”‚
 
  Branches   Secrets    Releases
 
-      │         │          │
+      â”‚         â”‚          â”‚
 
       -----------------------
 
-                  │
+                  â”‚
 
           GitHub Service
 
-                  │
+                  â”‚
 
          GitHub REST API
 ```
@@ -47,10 +47,10 @@ The project follows a feature-based architecture where each GitHub capability is
 # Project Structure
 
 ```
-GitPilot/
+devops-gitpilot/
 
 src/
-    gitpilot/
+    devops_gitpilot/
 
         cli.py
 

@@ -1,6 +1,6 @@
-from gitpilot.core.operations import RepositoryOperation
-from gitpilot.core.repositories import RepositoryTarget
-from gitpilot.core.results import OperationStatus, RepositoryResult
+﻿from devops_gitpilot.core.operations import RepositoryOperation
+from devops_gitpilot.core.repositories import RepositoryTarget
+from devops_gitpilot.core.results import OperationStatus, RepositoryResult
 
 
 def execute_bulk(

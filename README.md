@@ -1,10 +1,10 @@
-# GitPilot
+# devops-gitpilot
 
 **Automate GitHub organization management at scale.**
 
-GitPilot is an open-source Python CLI toolkit for DevSecOps, Platform Engineering, and Release Engineering teams. It helps automate repetitive GitHub administration tasks across multiple repositories through a consistent command-line interface.
+devops-gitpilot is an open-source Python CLI toolkit for DevSecOps, Platform Engineering, and Release Engineering teams. It helps automate repetitive GitHub administration tasks across multiple repositories through a consistent command-line interface.
 
-Instead of manually performing the same operation across dozens or hundreds of repositories, GitPilot provides bulk operations with dry-run support and execution summaries.
+Instead of manually performing the same operation across dozens or hundreds of repositories, devops-gitpilot provides bulk operations with dry-run support and execution summaries.
 
 ## Features
 
@@ -36,9 +36,9 @@ Instead of manually performing the same operation across dozens or hundreds of r
 
 ## Requirements
 
-- Python 3.14+
-- GitHub CLI (`gh`) for the authentication fallback
-- A GitHub token with the permissions required for the requested operations
+- Python 3.11+
+- GitHub CLI (`gh`) for the authentication fallback.
+- A GitHub token with the permissions required for the requested operations.
 
 ## Installation
 
@@ -46,26 +46,26 @@ Instead of manually performing the same operation across dozens or hundreds of r
 
 Clone the repository:
 
-```bash
-git clone https://github.com/Padmanaban19/GitPilot.git
-cd GitPilot
+```powershell
+git clone https://github.com/Padmanaban19/devops-gitpilot.git
+cd devops-gitpilot
 ```
 
 Install dependencies and the project using `uv`:
 
-```bash
+```powershell
 uv sync
 ```
 
-Run GitPilot:
+Run devops-gitpilot:
 
-```bash
-uv run gitpilot --help
+```powershell
+uv run devops-gitpilot --help
 ```
 
 ## Authentication
 
-GitPilot supports two authentication methods.
+devops-gitpilot supports two authentication methods.
 
 **Option 1: Environment variable**
 
@@ -77,27 +77,35 @@ $env:GITHUB_TOKEN = "your-github-token"
 
 **Option 2: GitHub CLI**
 
-```bash
+```powershell
 gh auth login
 ```
 
-GitPilot checks `GITHUB_TOKEN` first and falls back to `gh auth token` when the environment variable is not set.
+devops-gitpilot checks `GITHUB_TOKEN` first and falls back to `gh auth token` when the environment variable is not set.
 
 Use a token with the minimum permissions necessary for your intended operations. Avoid committing tokens or secret values to source control.
 
 ## Usage
 
+### Version
+
+Display the installed devops-gitpilot version:
+
+```powershell
+devops-gitpilot version
+```
+
 ### Repository selection
 
-GitPilot supports two ways to specify repositories.
+devops-gitpilot supports two ways to specify repositories.
 
 **Comma-separated repository names:**
 
-```bash
-gitpilot branch create \
-    --owner your-org \
-    --repos repo-one,repo-two \
-    --source main \
+```powershell
+devops-gitpilot branch create `
+    --owner your-org `
+    --repos repo-one,repo-two `
+    --source main `
     --target release/1.0
 ```
 
@@ -113,11 +121,11 @@ repo-three
 
 Then use:
 
-```bash
-gitpilot branch create \
-    --owner your-org \
-    --repos-file repos.txt \
-    --source main \
+```powershell
+devops-gitpilot branch create `
+    --owner your-org `
+    --repos-file repos.txt `
+    --source main `
     --target release/1.0
 ```
 
@@ -125,41 +133,41 @@ gitpilot branch create \
 
 **Create branches:**
 
-```bash
-gitpilot branch create \
-    --owner your-org \
-    --repos-file repos.txt \
-    --source main \
+```powershell
+devops-gitpilot branch create `
+    --owner your-org `
+    --repos-file repos.txt `
+    --source main `
     --target release/1.0
 ```
 
 **Preview branch creation:**
 
-```bash
-gitpilot branch create \
-    --owner your-org \
-    --repos-file repos.txt \
-    --source main \
-    --target release/1.0 \
+```powershell
+devops-gitpilot branch create `
+    --owner your-org `
+    --repos-file repos.txt `
+    --source main `
+    --target release/1.0 `
     --dry-run
 ```
 
 **Delete a branch:**
 
-```bash
-gitpilot branch delete \
-    --owner your-org \
-    --repos-file repos.txt \
+```powershell
+devops-gitpilot branch delete `
+    --owner your-org `
+    --repos-file repos.txt `
     --name release/1.0
 ```
 
 **Merge branches:**
 
-```bash
-gitpilot branch merge \
-    --owner your-org \
-    --repos-file repos.txt \
-    --source feature/update \
+```powershell
+devops-gitpilot branch merge `
+    --owner your-org `
+    --repos-file repos.txt `
+    --source feature/update `
     --target main
 ```
 
@@ -171,52 +179,55 @@ Destructive operations support confirmation prompts. Use `--yes` to skip confirm
 
 **Set a repository variable:**
 
-```bash
-gitpilot config set \
-    --owner your-org \
-    --repos-file repos.txt \
-    --name APP_ENV \
+```powershell
+devops-gitpilot config set `
+    --owner your-org `
+    --repos-file repos.txt `
+    --name APP_ENV `
     --value production
 ```
 
 **Get a repository variable:**
 
-```bash
-gitpilot config get \
-    --owner your-org \
-    --repos-file repos.txt \
+```powershell
+devops-gitpilot config get `
+    --owner your-org `
+    --repos-file repos.txt `
     --name APP_ENV
 ```
 
 **Delete a repository variable:**
 
-```bash
-gitpilot config delete \
-    --owner your-org \
-    --repos-file repos.txt \
+```powershell
+devops-gitpilot config delete `
+    --owner your-org `
+    --repos-file repos.txt `
     --name APP_ENV
 ```
 
 ### Repository secrets
 
+devops-gitpilot uses interactive hidden input when setting secrets without providing a value argument.
+
 **Set a repository secret:**
 
-```bash
-gitpilot config set \
-    --owner your-org \
-    --repos-file repos.txt \
-    --name API_KEY \
-    --value "your-secret-value" \
+```powershell
+devops-gitpilot config set `
+    --owner your-org `
+    --repos-file repos.txt `
+    --name API_KEY `
     --secret
 ```
 
+devops-gitpilot prompts for the secret value without displaying the input.
+
 **Delete a repository secret:**
 
-```bash
-gitpilot config delete \
-    --owner your-org \
-    --repos-file repos.txt \
-    --name API_KEY \
+```powershell
+devops-gitpilot config delete `
+    --owner your-org `
+    --repos-file repos.txt `
+    --name API_KEY `
     --secret
 ```
 
@@ -228,46 +239,47 @@ Use `--environment` to target a GitHub environment instead of repository-level c
 
 **Set an environment variable:**
 
-```bash
-gitpilot config set \
-    --owner your-org \
-    --repos-file repos.txt \
-    --environment production \
-    --name APP_ENV \
+```powershell
+devops-gitpilot config set `
+    --owner your-org `
+    --repos-file repos.txt `
+    --environment production `
+    --name APP_ENV `
     --value production
 ```
 
 **Set an environment secret:**
 
-```bash
-gitpilot config set \
-    --owner your-org \
-    --repos-file repos.txt \
-    --environment production \
-    --name API_KEY \
-    --value "your-secret-value" \
+```powershell
+devops-gitpilot config set `
+    --owner your-org `
+    --repos-file repos.txt `
+    --environment production `
+    --name API_KEY `
     --secret
 ```
 
-The `--secret` flag selects secret management; without it, GitPilot manages variables.
+devops-gitpilot prompts for the secret value interactively.
+
+The `--secret` flag selects secret management; without it, devops-gitpilot manages variables.
 
 ### GitHub environments
 
 **Create an environment:**
 
-```bash
-gitpilot environment create \
-    --owner your-org \
-    --repos-file repos.txt \
+```powershell
+devops-gitpilot environment create `
+    --owner your-org `
+    --repos-file repos.txt `
     --name production
 ```
 
 **Delete an environment:**
 
-```bash
-gitpilot environment delete \
-    --owner your-org \
-    --repos-file repos.txt \
+```powershell
+devops-gitpilot environment delete `
+    --owner your-org `
+    --repos-file repos.txt `
     --name production
 ```
 
@@ -275,12 +287,13 @@ Preview environment deletion by adding `--dry-run`.
 
 ## Safety
 
-GitPilot is designed with safe bulk execution in mind.
+devops-gitpilot is designed with safe bulk execution in mind.
 
 - Use `--dry-run` to preview supported operations before making changes.
 - Destructive operations include confirmation prompts unless confirmation is explicitly skipped.
 - Use a dedicated GitHub token with only the permissions needed.
 - Review the repository list carefully before running bulk operations.
+- Avoid passing sensitive values directly through command-line arguments.
 
 ## Technology stack
 
@@ -297,36 +310,37 @@ GitPilot is designed with safe bulk execution in mind.
 
 Synchronize the development environment:
 
-```bash
+```powershell
 uv sync
 ```
 
 Run tests:
 
-```bash
+```powershell
 uv run pytest
 ```
 
 Run lint checks:
 
-```bash
+```powershell
 uv run ruff check .
 ```
 
 View CLI help:
 
-```bash
-uv run gitpilot --help
+```powershell
+uv run devops-gitpilot --help
 ```
 
 ## Roadmap
 
 Upcoming priorities:
 
-- Branch protection management
-- GitHub repository rulesets
-- Improved validation and error handling
-- Release management and automation
+- Branch protection management.
+- GitHub repository rulesets.
+- Improved validation and error handling.
+- Release management and automation.
+- PyPI distribution.
 
 ## Contributing
 
@@ -336,7 +350,8 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
 ## License
 
-GitPilot is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+devops-gitpilot is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+
 ---
 
-**GitPilot — Making GitHub organization management repeatable, scalable, and safer.**
+**devops-gitpilot â€” Making GitHub organization management repeatable, scalable, and safer.**

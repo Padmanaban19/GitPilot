@@ -2,7 +2,7 @@ from typing import Protocol
 
 
 class GitHubClient(Protocol):
-    """Interface for GitHub operations used by GitPilot."""
+    """Interface for GitHub operations used by devops-gitpilot."""
 
     def get_repository(
         self,

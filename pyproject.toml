@@ -1,19 +1,48 @@
 [project]
-name = "gitpilot"
+name = "devops-gitpilot"
 version = "0.1.0"
 description = "CLI toolkit for automating GitHub organization management at scale."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [
+    { name = "Padmanaban Venkatasubramanian" },
+]
+keywords = [
+    "github",
+    "cli",
+    "devops",
+    "automation",
+    "repository-management",
+    "github-organization",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Topic :: Software Development :: Build Tools",
+]
 dependencies = [
     "httpx>=0.28.1",
     "pynacl>=1.6.2",
     "typer>=0.27.2",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Padmanaban19/devops-gitpilot"
+Repository = "https://github.com/Padmanaban19/devops-gitpilot"
+Issues = "https://github.com/Padmanaban19/devops-gitpilot/issues"
+
 [project.scripts]
-gitpilot = "gitpilot:main"
+devops-gitpilot = "devops_gitpilot:main"
 
 [build-system]
 requires = ["uv_build>=0.12.8,<0.13.0"]

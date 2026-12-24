@@ -1,8 +1,8 @@
-# Contributing to GitPilot
+# Contributing to devops-gitpilot
 
-First off, thank you for your interest in contributing to GitPilot!
+First off, thank you for your interest in contributing to devops-gitpilot!
 
-GitPilot aims to simplify GitHub organization administration by providing a safe, reliable, and developer-friendly CLI for bulk GitHub operations.
+devops-gitpilot aims to simplify GitHub organization administration by providing a safe, reliable, and developer-friendly CLI for bulk GitHub operations.
 
 Whether you're fixing bugs, improving documentation, or suggesting new features, your contributions are greatly appreciated.
 
@@ -12,15 +12,15 @@ Whether you're fixing bugs, improving documentation, or suggesting new features,
 
 ### Prerequisites
 
-- Python 3.14+
+- Python 3.11+
 - Git
 - GitHub Account
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/<your-github-username>/GitPilot.git
-cd GitPilot
+git clone https://github.com/<your-github-username>/devops-gitpilot.git
+cd devops-gitpilot
 ```
 
 Install dependencies:
@@ -96,7 +96,7 @@ test(branch): add unit tests
 
 Please include:
 
-- GitPilot version
+- devops-gitpilot version
 - Python version
 - Operating system
 - Steps to reproduce

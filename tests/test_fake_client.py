@@ -1,4 +1,4 @@
-from gitpilot.github.fake_client import (
+﻿from devops_gitpilot.github.fake_client import (
     FakeGitHubClient,
     RepositorySecret,
 )

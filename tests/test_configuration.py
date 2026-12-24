@@ -1,20 +1,20 @@
-import pytest
+﻿import pytest
 
-from gitpilot.core.configuration import (
+from devops_gitpilot.core.configuration import (
     ConfigurationKind,
     ConfigurationScope,
     ConfigurationTarget,
 )
-from gitpilot.core.configuration_operations import (
+from devops_gitpilot.core.configuration_operations import (
     delete_environment_secret_operation,
     delete_environment_variable_operation,
     set_configuration_operation,
     set_environment_secret_operation,
     set_repository_secret_operation,
 )
-from gitpilot.core.repositories import RepositoryTarget
-from gitpilot.core.results import OperationStatus
-from gitpilot.github.fake_client import FakeGitHubClient
+from devops_gitpilot.core.repositories import RepositoryTarget
+from devops_gitpilot.core.results import OperationStatus
+from devops_gitpilot.github.fake_client import FakeGitHubClient
 
 
 def test_repository_secret_target():

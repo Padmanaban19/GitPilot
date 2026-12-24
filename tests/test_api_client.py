@@ -1,11 +1,11 @@
-import json
+﻿import json
 from unittest.mock import Mock
 
 import httpx
 import pytest
 
-from gitpilot.github.api_client import GitHubApiClient
-from gitpilot.github.errors import GitHubApiError
+from devops_gitpilot.github.api_client import GitHubApiClient
+from devops_gitpilot.github.errors import GitHubApiError
 
 
 def test_get_repository_success():
@@ -352,7 +352,7 @@ def test_request_uses_exponential_backoff(monkeypatch) -> None:
     delays: list[float] = []
 
     monkeypatch.setattr(
-        "gitpilot.github.api_client.time.sleep",
+        "devops_gitpilot.github.api_client.time.sleep",
         delays.append,
     )
 
@@ -383,7 +383,7 @@ def test_request_respects_retry_after_header(monkeypatch) -> None:
     delays: list[float] = []
 
     monkeypatch.setattr(
-        "gitpilot.github.api_client.time.sleep",
+        "devops_gitpilot.github.api_client.time.sleep",
         delays.append,
     )
 
@@ -1872,7 +1872,7 @@ def test_request_ignores_invalid_retry_after(
 
     delays: list[float] = []
     monkeypatch.setattr(
-        "gitpilot.github.api_client.time.sleep",
+        "devops_gitpilot.github.api_client.time.sleep",
         delays.append,
     )
 

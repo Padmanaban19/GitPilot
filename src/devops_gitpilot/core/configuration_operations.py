@@ -1,11 +1,11 @@
-from gitpilot.core.configuration import (
+﻿from devops_gitpilot.core.configuration import (
     ConfigurationKind,
     ConfigurationTarget,
 )
-from gitpilot.core.repositories import RepositoryTarget
-from gitpilot.core.results import OperationStatus, RepositoryResult
-from gitpilot.github.client import GitHubClient
-from gitpilot.github.encryption import encrypt_secret
+from devops_gitpilot.core.repositories import RepositoryTarget
+from devops_gitpilot.core.results import OperationStatus, RepositoryResult
+from devops_gitpilot.github.client import GitHubClient
+from devops_gitpilot.github.encryption import encrypt_secret
 
 
 def set_configuration_operation(

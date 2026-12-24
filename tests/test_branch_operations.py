@@ -1,15 +1,15 @@
-import pytest
+﻿import pytest
 
-from gitpilot.core.branch_operations import (
+from devops_gitpilot.core.branch_operations import (
     create_branch_operation,
     delete_branch_operation,
     merge_branch_operation,
 )
-from gitpilot.core.executor import execute_bulk
-from gitpilot.core.repositories import RepositoryTarget
-from gitpilot.core.results import OperationStatus
-from gitpilot.github.errors import GitHubApiError
-from gitpilot.github.fake_client import FakeGitHubClient
+from devops_gitpilot.core.executor import execute_bulk
+from devops_gitpilot.core.repositories import RepositoryTarget
+from devops_gitpilot.core.results import OperationStatus
+from devops_gitpilot.github.errors import GitHubApiError
+from devops_gitpilot.github.fake_client import FakeGitHubClient
 
 
 def test_create_branch_operation():
